@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanna Jarvis AI</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: #00d4ff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .jarvis-orb {
+            width: 150px;
+            height: 150px;
+            border: 4px solid #00d4ff;
+            border-radius: 50%;
+            box-shadow: 0 0 30px #00d4ff, inset 0 0 30px #00d4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: breathe 3s infinite ease-in-out;
+            cursor: pointer;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px #00d4ff; }
+            50% { transform: scale(1.1); box-shadow: 0 0 50px #00d4ff; }
+        }
+        #status {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px #00d4ff;
+            height: 30px;
+        }
+        .controls { margin-top: 20px; }
+        button {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            padding: 10px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        button:hover { background: #00d4ff; color: #000; }
+    </style>
+</head>
+<body>
+
+    <div class="jarvis-orb" onclick="startListening()">
+        <span style="font-weight: bold;">SANNA</span>
+    </div>
+
+    <div id="status">बटन दबाएं या ऑर्ब पर क्लिक करें</div>
+
+    <div class="controls">
+        <button onclick="startListening()">Sanna Jarvis को जगाएं</button>
+    </div>
+
+    <script>
+        const statusDisplay = document.getElementById('status');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            alert("आपका ब्राउज़र वॉइस सपोर्ट नहीं करता। कृपया Chrome इस्तेमाल करें।");
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'hi-IN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        function speak(text) {
+            const synth = window.speechSynthesis;
+            const utterThis = new SpeechSynthesisUtterance(text);
+            utterThis.lang = 'hi-IN';
+            utterThis.rate = 1.0; 
+            synth.speak(utterThis);
+        }
+
+        function startListening() {
+            recognition.start();
+            statusDisplay.innerText = "मैं सुन रही हूँ, बोलिए बॉस...";
+        }
+
+        recognition.onresult = (event) => {
+            const speechToText = event.results[0][0].transcript.toLowerCase();
+            statusDisplay.innerText = "आपने कहा: " + speechToText;
+            processCommand(speechToText);
+        };
+
+        recognition.onerror = (event) => {
+            statusDisplay.innerText = "माफ कीजिये, आवाज़ समझ नहीं आई।";
+            console.error(event.error);
+        };
+
+        function processCommand(command) {
+            // हेलो जार्विस कमांड
+            if (command.includes("हेलो जार्विस") || command.includes("hello jarvis")) {
+                speak("जी बॉस बोलिए, आपकी सन्ना जार्विस हाज़िर है।");
+            } 
+            // रूटीन कमांड
+            else if (command.includes("रूटीन") || command.includes("routine") || command.includes("schedule")) {
+                speak("बॉस, अभी आपके बिहार बोर्ड परीक्षा की तैयारी का समय है। आपको हिंदी के 100 ऑब्जेक्टिव प्रश्न पूरे करने हैं।");
+            }
+            // समय पूछना
+            else if (command.includes("समय") || command.includes("टाइम")) {
+                const time = new Date().toLocaleTimeString('hi-IN');
+                speak("अभी समय हुआ है " + time);
+            }
+            // सामान्य सवाल (दुनिया का कोई भी सवाल)
+            else {
+                speak("आपने पूछा " + command + "। मैं इसके बारे में जानकारी ढूंढ रही हूँ। वैसे, क्या आपको पता है कि आज का IPL मैच काफी रोमांचक होने वाला है?");
+            }
+        }
+
+        // ऑटो अलर्ट (सुबह 8 बजे पढ़ाई के लिए)
+        setInterval(() => {
+            const now = new Date();
+            if (now.getHours() === 8 && now.getMinutes() === 0) {
+                speak("नमस्ते बॉस, सुबह के 8 बज गए हैं। फिजिक्स और मैथ के फार्मूले दोहराने का समय हो गया है।");
+            }
+        }, 60000);
+
+    </script>
+</body>
+</html>
